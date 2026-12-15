@@ -1,0 +1,42 @@
+# Pubblica il sito su matteo-filippini.it (hosting Aruba) a ogni push su main.
+# Secret richiesti nel repo (Settings > Secrets and variables > Actions):
+#   ARUBA_FTP_SERVER   es. ftp.matteo-filippini.it
+#   ARUBA_FTP_USER     utente FTP Aruba
+#   ARUBA_FTP_PASSWORD password FTP Aruba
+# Variabile opzionale: ARUBA_FTP_ROOT (default /www.matteo-filippini.it)
+name: Deploy su matteo-filippini.it
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-aruba
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      HAS_SECRETS: ${{ secrets.ARUBA_FTP_SERVER != '' }}
+    steps:
+      - name: Secret FTP mancanti, salto il deploy
+        if: env.HAS_SECRETS != 'true'
+        run: echo "::notice::Configura i secret ARUBA_FTP_* per attivare il deploy."
+      - uses: actions/checkout@v4
+        if: env.HAS_SECRETS == 'true'
+      - name: Upload FTPS
+        if: env.HAS_SECRETS == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.ARUBA_FTP_SERVER }}
+          username: ${{ secrets.ARUBA_FTP_USER }}
+          password: ${{ secrets.ARUBA_FTP_PASSWORD }}
+          protocol: ftps
+          server-dir: ${{ vars.ARUBA_FTP_ROOT || '/www.matteo-filippini.it' }}/pokedle_unlimited/
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            README.md
