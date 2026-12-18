@@ -15,4 +15,11 @@
     root.setAttribute('data-theme', next);
     try { localStorage.setItem('theme', next); } catch (err) {}
   });
+  // MD3 top app bar: cambia colore quando la pagina scorre
+  var onScroll = function () {
+    var bar = document.querySelector(".mf-topbar");
+    if (bar) bar.classList.toggle("scrolled", window.scrollY > 4);
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  document.addEventListener("DOMContentLoaded", onScroll);
 })();
